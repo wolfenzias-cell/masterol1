@@ -1,0 +1,203 @@
+{% extends 'layouts/dashboard.html' %}
+
+{% block title %}Admin Panel{% endblock %}
+{% block page_title %}İdarəetmə Paneli{% endblock %}
+{% block profile_url %}{{ url_for('admin_profile') }}{% endblock %}
+
+{% block sidebar_nav %}
+<div class="nav-section">
+    <div class="nav-section-title">Əsas</div>
+    <a href="{{ url_for('admin_dashboard') }}" class="nav-item active">
+        <i class="bi bi-speedometer2"></i>
+        <span>Panel</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">İstifadəçilər</div>
+    <a href="{{ url_for('admin_students') }}" class="nav-item">
+        <i class="bi bi-people"></i>
+        <span>Tələbələr</span>
+    </a>
+    <a href="{{ url_for('admin_teachers') }}" class="nav-item">
+        <i class="bi bi-person-workspace"></i>
+        <span>Müəllimlər</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Təhsil</div>
+    <a href="{{ url_for('admin_schedules') }}" class="nav-item">
+        <i class="bi bi-calendar3"></i>
+        <span>Dərs Cədvəli</span>
+    </a>
+    <a href="{{ url_for('admin_exams') }}" class="nav-item">
+        <i class="bi bi-clipboard-check"></i>
+        <span>Sınaq İmtahanları</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Məzmun</div>
+    <a href="{{ url_for('admin_news') }}" class="nav-item">
+        <i class="bi bi-newspaper"></i>
+        <span>Xəbərlər</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Tənzimləmələr</div>
+    <a href="{{ url_for('admin_settings') }}" class="nav-item">
+        <i class="bi bi-gear"></i>
+        <span>Tənzimləmələr</span>
+    </a>
+    <a href="{{ url_for('admin_profile') }}" class="nav-item">
+        <i class="bi bi-person-circle"></i>
+        <span>Profilim</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon primary">
+            <i class="bi bi-people"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ stats.total_students }}</div>
+            <div class="stat-label">Ümumi Tələbə</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon success">
+            <i class="bi bi-person-check"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ stats.active_students }}</div>
+            <div class="stat-label">Aktiv Tələbə</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon warning">
+            <i class="bi bi-person-plus"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ stats.pending_students }}</div>
+            <div class="stat-label">Gözləyən Tələbə</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon info">
+            <i class="bi bi-person-workspace"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ stats.total_teachers }}</div>
+            <div class="stat-label">Müəllim</div>
+        </div>
+    </div>
+</div>
+
+<div class="row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem;">
+    <!-- Recent Students -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Son Qeydiyyatlar</span>
+            <a href="{{ url_for('admin_students') }}" class="btn btn-sm btn-secondary">Hamısı</a>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <div class="table-container" style="border: none; border-radius: 0;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Tələbə</th>
+                            <th>Status</th>
+                            <th>Tarix</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in recent_students %}
+                        <tr>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <img src="{{ url_for('static', filename='uploads/' + student.avatar) }}" 
+                                         alt="{{ student.full_name }}" 
+                                         class="avatar avatar-sm">
+                                    <span>{{ student.full_name }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                {% if student.is_active %}
+                                <span class="badge badge-success">Təsdiqlənib</span>
+                                {% else %}
+                                <span class="badge badge-warning">Gözləyir</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ student.created_at.strftime('%d.%m.%Y') }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" style="text-align: center; padding: 2rem;">
+                                <div class="empty-state" style="padding: 1rem;">
+                                    <i class="bi bi-inbox empty-state-icon" style="font-size: 2rem;"></i>
+                                    <p class="empty-state-text">Hələ ki, tələbə yoxdur</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent News -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Son Xəbərlər</span>
+            <a href="{{ url_for('admin_news') }}" class="btn btn-sm btn-secondary">Hamısı</a>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <div class="table-container" style="border: none; border-radius: 0;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Başlıq</th>
+                            <th>Tip</th>
+                            <th>Tarix</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in recent_news %}
+                        <tr>
+                            <td>{{ item.title[:40] }}{% if item.title|length > 40 %}...{% endif %}</td>
+                            <td>
+                                {% if item.is_campaign %}
+                                <span class="badge badge-warning">Kampaniya</span>
+                                {% else %}
+                                <span class="badge badge-info">Xəbər</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ item.created_at.strftime('%d.%m.%Y') }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" style="text-align: center; padding: 2rem;">
+                                <div class="empty-state" style="padding: 1rem;">
+                                    <i class="bi bi-inbox empty-state-icon" style="font-size: 2rem;"></i>
+                                    <p class="empty-state-text">Hələ ki, xəbər yoxdur</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

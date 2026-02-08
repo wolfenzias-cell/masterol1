@@ -1,0 +1,92 @@
+{% extends 'layouts/dashboard.html' %}
+
+{% block title %}Dərslərim{% endblock %}
+{% block page_title %}Dərslərim{% endblock %}
+{% block profile_url %}{{ url_for('student_profile') }}{% endblock %}
+
+{% block sidebar_nav %}
+<div class="nav-section">
+    <div class="nav-section-title">Əsas</div>
+    <a href="{{ url_for('student_dashboard') }}" class="nav-item">
+        <i class="bi bi-speedometer2"></i>
+        <span>Panel</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Təhsil</div>
+    <a href="{{ url_for('student_schedule') }}" class="nav-item">
+        <i class="bi bi-calendar3"></i>
+        <span>Dərs Cədvəlim</span>
+    </a>
+    <a href="{{ url_for('student_lessons') }}" class="nav-item active">
+        <i class="bi bi-book"></i>
+        <span>Dərslərim</span>
+    </a>
+    <a href="{{ url_for('student_exams') }}" class="nav-item">
+        <i class="bi bi-clipboard-check"></i>
+        <span>İmtahanlar</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Hesab</div>
+    <a href="{{ url_for('student_profile') }}" class="nav-item">
+        <i class="bi bi-person-circle"></i>
+        <span>Profilim</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.5rem;">
+    {% for lesson in lessons %}
+    <div class="card">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-info">{{ lesson.subject }}</span>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">
+                <i class="bi bi-person-workspace"></i> {{ lesson.teacher.full_name }}
+            </span>
+        </div>
+        <div class="card-body">
+            <h4 style="margin-bottom: 0.5rem;">{{ lesson.title }}</h4>
+            
+            {% if lesson.description %}
+            <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1rem;">
+                {{ lesson.description[:100] }}{% if lesson.description|length > 100 %}...{% endif %}
+            </p>
+            {% endif %}
+            
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                {% if lesson.video_url %}
+                <a href="{{ lesson.video_url }}" target="_blank" class="btn btn-sm btn-outline" style="flex: 1;">
+                    <i class="bi bi-play-circle"></i>
+                    Video
+                </a>
+                {% endif %}
+                {% if lesson.pdf_file %}
+                <a href="{{ url_for('static', filename='uploads/' + lesson.pdf_file) }}" target="_blank" class="btn btn-sm btn-outline" style="flex: 1;">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                    PDF
+                </a>
+                {% endif %}
+            </div>
+            
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">
+                <i class="bi bi-calendar"></i> {{ lesson.created_at.strftime('%d.%m.%Y') }}
+            </p>
+        </div>
+    </div>
+    {% else %}
+    <div class="card" style="grid-column: 1 / -1;">
+        <div class="card-body">
+            <div class="empty-state">
+                <i class="bi bi-book empty-state-icon"></i>
+                <div class="empty-state-title">Dərs tapılmadı</div>
+                <p class="empty-state-text">Hələ ki, heç bir dərs əlavə edilməyib.</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

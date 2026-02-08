@@ -1,0 +1,150 @@
+{% extends 'layouts/dashboard.html' %}
+
+{% block title %}Müəllim Paneli{% endblock %}
+{% block page_title %}Müəllim Paneli{% endblock %}
+{% block profile_url %}{{ url_for('teacher_profile') }}{% endblock %}
+
+{% block sidebar_nav %}
+<div class="nav-section">
+    <div class="nav-section-title">Əsas</div>
+    <a href="{{ url_for('teacher_dashboard') }}" class="nav-item active">
+        <i class="bi bi-speedometer2"></i>
+        <span>Panel</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Təhsil</div>
+    <a href="{{ url_for('teacher_students') }}" class="nav-item">
+        <i class="bi bi-people"></i>
+        <span>Tələbələrim</span>
+    </a>
+    <a href="{{ url_for('teacher_schedules') }}" class="nav-item">
+        <i class="bi bi-calendar3"></i>
+        <span>Dərs Cədvəlim</span>
+    </a>
+    <a href="{{ url_for('teacher_lessons') }}" class="nav-item">
+        <i class="bi bi-book"></i>
+        <span>Dərslərim</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Hesab</div>
+    <a href="{{ url_for('teacher_profile') }}" class="nav-item">
+        <i class="bi bi-person-circle"></i>
+        <span>Profilim</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon primary">
+            <i class="bi bi-people"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ stats.total_students }}</div>
+            <div class="stat-label">Tələbələrim</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon info">
+            <i class="bi bi-calendar3"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ stats.total_schedules }}</div>
+            <div class="stat-label">Dərs Cədvəlim</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon success">
+            <i class="bi bi-book"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">{{ stats.total_lessons }}</div>
+            <div class="stat-label">Dərslərim</div>
+        </div>
+    </div>
+</div>
+
+<div class="row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem;">
+    <!-- Teacher Info -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Məlumatlarım</span>
+        </div>
+        <div class="card-body">
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                <img src="{{ url_for('static', filename='uploads/' + teacher.avatar) }}" 
+                     alt="{{ teacher.full_name }}" 
+                     class="avatar avatar-lg">
+                <div>
+                    <h4 style="margin-bottom: 0.25rem;">{{ teacher.full_name }}</h4>
+                    <span class="badge badge-info">{{ teacher.subject }}</span>
+                </div>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+                    <span style="color: var(--text-secondary);">E-poçt</span>
+                    <span style="font-weight: 500;">{{ teacher.email }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+                    <span style="color: var(--text-secondary);">Telefon</span>
+                    <span style="font-weight: 500;">{{ teacher.phone }}</span>
+                </div>
+                {% if teacher.bio %}
+                <div style="padding: 0.75rem; background: var(--bg-tertiary); border-radius: var(--radius-md);">
+                    <span style="color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Bioqrafiya</span>
+                    <span>{{ teacher.bio }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Lessons -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Son Dərslərim</span>
+            <a href="{{ url_for('teacher_lessons') }}" class="btn btn-sm btn-secondary">Hamısı</a>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <div class="table-container" style="border: none; border-radius: 0;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Dərs</th>
+                            <th>Fənn</th>
+                            <th>Tarix</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for lesson in recent_lessons %}
+                        <tr>
+                            <td>{{ lesson.title[:30] }}{% if lesson.title|length > 30 %}...{% endif %}</td>
+                            <td><span class="badge badge-info">{{ lesson.subject }}</span></td>
+                            <td>{{ lesson.created_at.strftime('%d.%m.%Y') }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" style="text-align: center; padding: 2rem;">
+                                <div class="empty-state" style="padding: 1rem;">
+                                    <i class="bi bi-book empty-state-icon" style="font-size: 2rem;"></i>
+                                    <p class="empty-state-text">Hələ ki, dərs əlavə edilməyib</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

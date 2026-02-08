@@ -1,0 +1,103 @@
+{% extends 'layouts/dashboard.html' %}
+
+{% block title %}Tələbələrim{% endblock %}
+{% block page_title %}Tələbələrim{% endblock %}
+{% block profile_url %}{{ url_for('teacher_profile') }}{% endblock %}
+
+{% block sidebar_nav %}
+<div class="nav-section">
+    <div class="nav-section-title">Əsas</div>
+    <a href="{{ url_for('teacher_dashboard') }}" class="nav-item">
+        <i class="bi bi-speedometer2"></i>
+        <span>Panel</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Təhsil</div>
+    <a href="{{ url_for('teacher_students') }}" class="nav-item active">
+        <i class="bi bi-people"></i>
+        <span>Tələbələrim</span>
+    </a>
+    <a href="{{ url_for('teacher_schedules') }}" class="nav-item">
+        <i class="bi bi-calendar3"></i>
+        <span>Dərs Cədvəlim</span>
+    </a>
+    <a href="{{ url_for('teacher_lessons') }}" class="nav-item">
+        <i class="bi bi-book"></i>
+        <span>Dərslərim</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Hesab</div>
+    <a href="{{ url_for('teacher_profile') }}" class="nav-item">
+        <i class="bi bi-person-circle"></i>
+        <span>Profilim</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">Tələbə Siyahısı</span>
+        <span class="badge badge-info">{{ students|length }} nəfər</span>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <div class="table-container" style="border: none; border-radius: 0;">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Tələbə</th>
+                        <th>Əlaqə</th>
+                        <th>Universitet</th>
+                        <th>Əməliyyatlar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                <img src="{{ url_for('static', filename='uploads/' + student.avatar) }}" 
+                                     alt="{{ student.full_name }}" 
+                                     class="avatar avatar-sm">
+                                <div>
+                                    <div style="font-weight: 500;">{{ student.full_name }}</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted);">{{ student.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ student.phone }}</td>
+                        <td>{{ student.university or '-' }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-secondary" onclick="showStudentDetails({{ student.id }})">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 3rem;">
+                            <div class="empty-state">
+                                <i class="bi bi-people empty-state-icon"></i>
+                                <div class="empty-state-title">Tələbə tapılmadı</div>
+                                <p class="empty-state-text">Hələ ki, heç bir tələbə sizin dərsinizdə qeydiyyatdan keçməyib.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function showStudentDetails(studentId) {
+    // In a real app, show modal with student details
+    alert('Tələbə ID: ' + studentId);
+}
+</script>
+{% endblock %}

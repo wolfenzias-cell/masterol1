@@ -1,0 +1,155 @@
+{% extends 'layouts/dashboard.html' %}
+
+{% block title %}Dərslərim{% endblock %}
+{% block page_title %}Dərslərim{% endblock %}
+{% block profile_url %}{{ url_for('teacher_profile') }}{% endblock %}
+
+{% block sidebar_nav %}
+<div class="nav-section">
+    <div class="nav-section-title">Əsas</div>
+    <a href="{{ url_for('teacher_dashboard') }}" class="nav-item">
+        <i class="bi bi-speedometer2"></i>
+        <span>Panel</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Təhsil</div>
+    <a href="{{ url_for('teacher_students') }}" class="nav-item">
+        <i class="bi bi-people"></i>
+        <span>Tələbələrim</span>
+    </a>
+    <a href="{{ url_for('teacher_schedules') }}" class="nav-item">
+        <i class="bi bi-calendar3"></i>
+        <span>Dərs Cədvəlim</span>
+    </a>
+    <a href="{{ url_for('teacher_lessons') }}" class="nav-item active">
+        <i class="bi bi-book"></i>
+        <span>Dərslərim</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Hesab</div>
+    <a href="{{ url_for('teacher_profile') }}" class="nav-item">
+        <i class="bi bi-person-circle"></i>
+        <span>Profilim</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: flex-end; margin-bottom: 1.5rem;">
+    <button class="btn btn-primary" data-modal="addLessonModal">
+        <i class="bi bi-plus-lg"></i>
+        Yeni Dərs
+    </button>
+</div>
+
+<div class="row" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.5rem;">
+    {% for lesson in lessons %}
+    <div class="card">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="badge badge-info">{{ lesson.subject }}</span>
+            <form action="{{ url_for('delete_lesson', id=lesson.id) }}" method="POST" style="display: inline;">
+                <button type="submit" class="btn btn-sm btn-danger" data-confirm="Bu dərs silinsin?">
+                    <i class="bi bi-trash"></i>
+                </button>
+            </form>
+        </div>
+        <div class="card-body">
+            <h4 style="margin-bottom: 0.5rem;">{{ lesson.title }}</h4>
+            
+            {% if lesson.description %}
+            <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1rem;">
+                {{ lesson.description[:100] }}{% if lesson.description|length > 100 %}...{% endif %}
+            </p>
+            {% endif %}
+            
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                {% if lesson.video_url %}
+                <a href="{{ lesson.video_url }}" target="_blank" class="btn btn-sm btn-outline" style="flex: 1;">
+                    <i class="bi bi-play-circle"></i>
+                    Video
+                </a>
+                {% endif %}
+                {% if lesson.pdf_file %}
+                <a href="{{ url_for('static', filename='uploads/' + lesson.pdf_file) }}" target="_blank" class="btn btn-sm btn-outline" style="flex: 1;">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                    PDF
+                </a>
+                {% endif %}
+            </div>
+            
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">
+                <i class="bi bi-calendar"></i> {{ lesson.created_at.strftime('%d.%m.%Y') }}
+            </p>
+        </div>
+    </div>
+    {% else %}
+    <div class="card" style="grid-column: 1 / -1;">
+        <div class="card-body">
+            <div class="empty-state">
+                <i class="bi bi-book empty-state-icon"></i>
+                <div class="empty-state-title">Dərs tapılmadı</div>
+                <p class="empty-state-text">Hələ ki, heç bir dərs əlavə etməmisiniz.</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Add Lesson Modal -->
+<div class="modal-overlay" id="addLessonModal">
+    <div class="modal" style="max-width: 600px;">
+        <div class="modal-header">
+            <h3 class="modal-title">Yeni Dərs Əlavə Et</h3>
+            <button class="modal-close" onclick="ModalManager.close('addLessonModal')">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <form action="{{ url_for('teacher_lessons') }}" method="POST" enctype="multipart/form-data" data-validate>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Dərs Adı <span>*</span></label>
+                    <input type="text" name="title" class="form-control" required 
+                           placeholder="Məsələn: Məntiq - 1-ci dərs">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Fənn <span>*</span></label>
+                    <select name="subject" class="form-control" required>
+                        <option value="">Fənn seçin</option>
+                        <option value="Məntiq">Məntiq</option>
+                        <option value="Rus dili">Rus dili</option>
+                        <option value="İngilis dili">İngilis dili</option>
+                        <option value="Fransız dili">Fransız dili</option>
+                        <option value="İnformatika">İnformatika</option>
+                        <option value="Qanunvericilik">Qanunvericilik</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Açıqlama</label>
+                    <textarea name="description" class="form-control" rows="3" 
+                              placeholder="Dərs haqqında qısa məlumat..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Video Link (YouTube/Google Drive)</label>
+                    <input type="url" name="video_url" class="form-control" placeholder="https://...">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">PDF Fayl</label>
+                    <input type="file" name="pdf" class="form-control" accept=".pdf">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="ModalManager.close('addLessonModal')">Ləğv et</button>
+                <button type="submit" class="btn btn-primary">Əlavə et</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

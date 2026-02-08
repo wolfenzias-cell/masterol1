@@ -1,0 +1,163 @@
+{% extends 'layouts/dashboard.html' %}
+
+{% block title %}Tələbələri İdarə Et{% endblock %}
+{% block page_title %}Dərs Tələbələrinin İdarəetməsi{% endblock %}
+{% block profile_url %}{{ url_for('admin_profile') }}{% endblock %}
+
+{% block sidebar_nav %}
+<div class="nav-section">
+    <div class="nav-section-title">Əsas</div>
+    <a href="{{ url_for('admin_dashboard') }}" class="nav-item">
+        <i class="bi bi-speedometer2"></i>
+        <span>Panel</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">İstifadəçilər</div>
+    <a href="{{ url_for('admin_students') }}" class="nav-item">
+        <i class="bi bi-people"></i>
+        <span>Tələbələr</span>
+    </a>
+    <a href="{{ url_for('admin_teachers') }}" class="nav-item">
+        <i class="bi bi-person-workspace"></i>
+        <span>Müəllimlər</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Təhsil</div>
+    <a href="{{ url_for('admin_schedules') }}" class="nav-item active">
+        <i class="bi bi-calendar3"></i>
+        <span>Dərs Cədvəli</span>
+    </a>
+    <a href="{{ url_for('admin_exams') }}" class="nav-item">
+        <i class="bi bi-clipboard-check"></i>
+        <span>Sınaq İmtahanları</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Məzmun</div>
+    <a href="{{ url_for('admin_news') }}" class="nav-item">
+        <i class="bi bi-newspaper"></i>
+        <span>Xəbərlər</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Tənzimləmələr</div>
+    <a href="{{ url_for('admin_settings') }}" class="nav-item">
+        <i class="bi bi-gear"></i>
+        <span>Tənzimləmələr</span>
+    </a>
+    <a href="{{ url_for('admin_profile') }}" class="nav-item">
+        <i class="bi bi-person-circle"></i>
+        <span>Profilim</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+        <a href="{{ url_for('admin_schedules') }}" class="btn btn-sm btn-secondary" style="margin-bottom: 1rem;">
+            <i class="bi bi-arrow-left"></i>
+            Geri
+        </a>
+        <h2 style="margin: 0;">{{ schedule.subject }}</h2>
+        <p style="color: var(--text-secondary); margin: 0.5rem 0 0 0;">
+            <i class="bi bi-person-workspace"></i> {{ schedule.teacher.full_name }}
+        </p>
+    </div>
+    <div style="text-align: right;">
+        <div style="font-size: 2rem; font-weight: bold; color: var(--primary);">
+            {{ enrolled_ids|length }} / {{ schedule.max_students }}
+        </div>
+        <p style="color: var(--text-secondary); margin: 0.5rem 0 0 0;">Tələbə</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Tələbələri Seçin</h3>
+    </div>
+    
+    <form action="{{ url_for('schedule_students', id=schedule.id) }}" method="POST" data-validate>
+        <div class="card-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <!-- Available Students -->
+                <div>
+                    <h4 style="margin-top: 0; margin-bottom: 1rem;">Əlçatan Tələbələr</h4>
+                    <div style="border: 1px solid var(--border-color); border-radius: 0.5rem; padding: 1rem; max-height: 400px; overflow-y: auto;">
+                        {% if available_students %}
+                            {% for student in available_students %}
+                                {% if student.id not in enrolled_ids %}
+                                <div style="display: flex; align-items: center; padding: 0.75rem; border-radius: 0.375rem; text-align: left;">
+                                    <input type="checkbox" name="student_ids" value="{{ student.id }}" id="student_{{ student.id }}" class="form-checkbox">
+                                    <label for="student_{{ student.id }}" style="margin-left: 0.75rem; margin-bottom: 0; cursor: pointer; flex: 1;">
+                                        <strong>{{ student.full_name }}</strong>
+                                        <div style="font-size: 0.875rem; color: var(--text-secondary);">{{ student.email }}</div>
+                                    </label>
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        {% else %}
+                            <p style="color: var(--text-secondary); text-align: center; margin: 2rem 0;">Əlçatan tələbə yoxdur</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Enrolled Students -->
+                <div>
+                    <h4 style="margin-top: 0; margin-bottom: 1rem;">Dərsə Qeydiyyatlı Tələbələr</h4>
+                    <div style="border: 1px solid var(--border-color); border-radius: 0.5rem; padding: 1rem; max-height: 400px; overflow-y: auto;">
+                        {% if available_students %}
+                            {% set enrolled_students = available_students|selectattr('id', 'in', enrolled_ids)|list %}
+                            {% if enrolled_students %}
+                                {% for student in enrolled_students %}
+                                <div style="display: flex; align-items: center; padding: 0.75rem; background-color: var(--bg-secondary); border-radius: 0.375rem;">
+                                    <input type="checkbox" name="student_ids" value="{{ student.id }}" id="enrolled_{{ student.id }}" class="form-checkbox" checked>
+                                    <label for="enrolled_{{ student.id }}" style="margin-left: 0.75rem; margin-bottom: 0; cursor: pointer; flex: 1;">
+                                        <strong>{{ student.full_name }}</strong>
+                                        <div style="font-size: 0.875rem; color: var(--text-secondary);">{{ student.email }}</div>
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <p style="color: var(--text-secondary); text-align: center; margin: 2rem 0;">Hələ ki, heç bir tələbə qeydiyyatlı deyil</p>
+                            {% endif %}
+                        {% else %}
+                            <p style="color: var(--text-secondary); text-align: center; margin: 2rem 0;">Tələbə yoxdur</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-footer" style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg"></i>
+                Yadda Saxla
+            </button>
+            <a href="{{ url_for('admin_schedules') }}" class="btn btn-secondary">
+                <i class="bi bi-x-lg"></i>
+                Ləğv Et
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+.form-checkbox {
+    width: 1.25rem;
+    height: 1.25rem;
+    cursor: pointer;
+    accent-color: var(--primary);
+}
+
+.form-checkbox:hover {
+    transform: scale(1.05);
+}
+</style>
+{% endblock %}

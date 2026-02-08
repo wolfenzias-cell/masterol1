@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block body %}
+<div class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <div class="logo-icon">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </div>
+                    <span>Master OL</span>
+                </div>
+                <p class="auth-subtitle">Magistr və Dövlət Qulluğu Hazırlığı</p>
+            </div>
+            
+            <div class="auth-body">
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'error' if category == 'error' else category }}" style="margin-bottom: 1rem;">
+                                <i class="bi bi-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' if category == 'warning' else 'x-circle' if category == 'error' else 'info-circle' }} alert-icon"></i>
+                                <div class="alert-content">{{ message }}</div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                
+                <form action="{{ url_for('login') }}" method="POST" data-validate>
+                    <div class="form-group">
+                        <label class="form-label">E-poçt ünvanı</label>
+                        <div class="input-group">
+                            <input type="email" name="email" class="form-control" required 
+                                   placeholder="sizin@email.com" style="border-radius: var(--radius-md);">
+                            <span class="btn btn-secondary" style="pointer-events: none;">
+                                <i class="bi bi-envelope"></i>
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Şifrə</label>
+                        <div class="input-group">
+                            <input type="password" name="password" class="form-control" required 
+                                   placeholder="••••••••" style="border-radius: var(--radius-md);">
+                            <button type="button" class="btn btn-secondary" onclick="togglePassword(this)">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <label class="form-check">
+                            <input type="checkbox" name="remember" class="form-check-input">
+                            <span class="form-check-label">Məni xatırla</span>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="bi bi-box-arrow-in-right"></i>
+                        Daxil Ol
+                    </button>
+                </form>
+            </div>
+            
+            <div class="auth-footer">
+                <p>Hesabınız yoxdur? <a href="{{ url_for('register') }}">Qeydiyyatdan keçin</a></p>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 1.5rem; color: rgba(255,255,255,0.7);">
+            <p style="font-size: 0.875rem;">&copy; 2024 Master OL. Bütün hüquqlar qorunur.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword(btn) {
+    const input = btn.previousElementSibling;
+    const icon = btn.querySelector('i');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+    }
+}
+</script>
+{% endblock %}

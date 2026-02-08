@@ -1,0 +1,203 @@
+{% extends 'layouts/dashboard.html' %}
+
+{% block title %}Tələbələr{% endblock %}
+{% block page_title %}Tələbələrin İdarəetməsi{% endblock %}
+{% block profile_url %}{{ url_for('admin_profile') }}{% endblock %}
+
+{% block sidebar_nav %}
+<div class="nav-section">
+    <div class="nav-section-title">Əsas</div>
+    <a href="{{ url_for('admin_dashboard') }}" class="nav-item">
+        <i class="bi bi-speedometer2"></i>
+        <span>Panel</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">İstifadəçilər</div>
+    <a href="{{ url_for('admin_students') }}" class="nav-item active">
+        <i class="bi bi-people"></i>
+        <span>Tələbələr</span>
+    </a>
+    <a href="{{ url_for('admin_teachers') }}" class="nav-item">
+        <i class="bi bi-person-workspace"></i>
+        <span>Müəllimlər</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Təhsil</div>
+    <a href="{{ url_for('admin_schedules') }}" class="nav-item">
+        <i class="bi bi-calendar3"></i>
+        <span>Dərs Cədvəli</span>
+    </a>
+    <a href="{{ url_for('admin_exams') }}" class="nav-item">
+        <i class="bi bi-clipboard-check"></i>
+        <span>Sınaq İmtahanları</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Məzmun</div>
+    <a href="{{ url_for('admin_news') }}" class="nav-item">
+        <i class="bi bi-newspaper"></i>
+        <span>Xəbərlər</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Tənzimləmələr</div>
+    <a href="{{ url_for('admin_settings') }}" class="nav-item">
+        <i class="bi bi-gear"></i>
+        <span>Tənzimləmələr</span>
+    </a>
+    <a href="{{ url_for('admin_profile') }}" class="nav-item">
+        <i class="bi bi-person-circle"></i>
+        <span>Profilim</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- Filter Tabs -->
+<div class="tabs" style="margin-bottom: 1.5rem;">
+    <a href="{{ url_for('admin_students', status='all') }}" class="tab {{ 'active' if status == 'all' else '' }}">Hamısı</a>
+    <a href="{{ url_for('admin_students', status='active') }}" class="tab {{ 'active' if status == 'active' else '' }}">Aktiv</a>
+    <a href="{{ url_for('admin_students', status='pending') }}" class="tab {{ 'active' if status == 'pending' else '' }}">Gözləyən</a>
+</div>
+
+<!-- Students Table -->
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">Tələbə Siyahısı</span>
+        <span class="badge badge-info">{{ students.total }} nəfər</span>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        <div class="table-container" style="border: none; border-radius: 0;">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Tələbə</th>
+                        <th>Əlaqə</th>
+                        <th>Universitet</th>
+                        <th>Status</th>
+                        <th>Qeydiyyat</th>
+                        <th>Əməliyyatlar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students.items %}
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                <img src="{{ url_for('static', filename='uploads/' + student.avatar) }}" 
+                                     alt="{{ student.full_name }}" 
+                                     class="avatar avatar-sm">
+                                <div>
+                                    <div style="font-weight: 500;">{{ student.full_name }}</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted);">{{ student.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ student.phone }}</td>
+                        <td>{{ student.university or '-' }}</td>
+                        <td>
+                            {% if student.is_active %}
+                            <span class="badge badge-success">Təsdiqlənib</span>
+                            {% else %}
+                            <span class="badge badge-warning">Gözləyir</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ student.created_at.strftime('%d.%m.%Y') }}</td>
+                        <td>
+                            <div style="display: flex; gap: 0.5rem;">
+                                {% if not student.is_active %}
+                                <form action="{{ url_for('approve_student', id=student.id) }}" method="POST" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-success" data-confirm="{{ student.full_name }} təsdiqlənsin?">
+                                        <i class="bi bi-check-lg"></i>
+                                    </button>
+                                </form>
+                                <form action="{{ url_for('reject_student', id=student.id) }}" method="POST" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-danger" data-confirm="{{ student.full_name }} silinsin?">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                                <button class="btn btn-sm btn-secondary" onclick="showStudentModal({{ student.id }})">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 3rem;">
+                            <div class="empty-state">
+                                <i class="bi bi-inbox empty-state-icon"></i>
+                                <div class="empty-state-title">Tələbə tapılmadı</div>
+                                <p class="empty-state-text">Bu kateqoriyada heç bir tələbə yoxdur.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Pagination -->
+    {% if students.pages > 1 %}
+    <div class="card-footer" style="display: flex; justify-content: center; gap: 0.5rem;">
+        {% if students.has_prev %}
+        <a href="{{ url_for('admin_students', status=status, page=students.prev_num) }}" class="btn btn-sm btn-secondary">
+            <i class="bi bi-chevron-left"></i>
+        </a>
+        {% endif %}
+        
+        {% for page_num in students.iter_pages(left_edge=2, left_current=2, right_current=3, right_edge=2) %}
+            {% if page_num %}
+                {% if page_num == students.page %}
+                <span class="btn btn-sm btn-primary">{{ page_num }}</span>
+                {% else %}
+                <a href="{{ url_for('admin_students', status=status, page=page_num) }}" class="btn btn-sm btn-secondary">{{ page_num }}</a>
+                {% endif %}
+            {% else %}
+                <span class="btn btn-sm btn-secondary" disabled>...</span>
+            {% endif %}
+        {% endfor %}
+        
+        {% if students.has_next %}
+        <a href="{{ url_for('admin_students', status=status, page=students.next_num) }}" class="btn btn-sm btn-secondary">
+            <i class="bi bi-chevron-right"></i>
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Student Detail Modal -->
+<div class="modal-overlay" id="studentModal">
+    <div class="modal" style="max-width: 600px;">
+        <div class="modal-header">
+            <h3 class="modal-title">Tələbə Məlumatları</h3>
+            <button class="modal-close" onclick="closeStudentModal()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="modal-body" id="studentModalBody">
+            <!-- Content loaded via JS -->
+        </div>
+    </div>
+</div>
+
+<script>
+function showStudentModal(studentId) {
+    // In a real app, fetch student details via AJAX
+    ModalManager.open('studentModal');
+}
+
+function closeStudentModal() {
+    ModalManager.close('studentModal');
+}
+</script>
+{% endblock %}

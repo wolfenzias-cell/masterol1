@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block body %}
+<div class="auth-page">
+    <div class="auth-container" style="max-width: 600px;">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo">
+                    <div class="logo-icon">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </div>
+                    <span>Master OL</span>
+                </div>
+                <p class="auth-subtitle">Tələbə Qeydiyyatı</p>
+            </div>
+            
+            <div class="auth-body">
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'error' if category == 'error' else category }}" style="margin-bottom: 1rem;">
+                                <i class="bi bi-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' if category == 'warning' else 'x-circle' if category == 'error' else 'info-circle' }} alert-icon"></i>
+                                <div class="alert-content">{{ message }}</div>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                
+                <form action="{{ url_for('register') }}" method="POST" data-validate>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Ad Soyad <span>*</span></label>
+                            <input type="text" name="full_name" class="form-control" required 
+                                   placeholder="Adınız və soyadınız">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Ata Adı</label>
+                            <input type="text" name="father_name" class="form-control" 
+                                   placeholder="Ata adınız">
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">E-poçt <span>*</span></label>
+                            <input type="email" name="email" class="form-control" required 
+                                   placeholder="sizin@email.com">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Telefon <span>*</span></label>
+                            <input type="tel" name="phone" class="form-control" required 
+                                   placeholder="+994 50 123 45 67">
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Şifrə <span>*</span></label>
+                            <input type="password" name="password" class="form-control" required 
+                                   minlength="6" placeholder="Minimum 6 simvol">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Şifrə Təkrar <span>*</span></label>
+                            <input type="password" name="confirm_password" class="form-control" required 
+                                   placeholder="Şifrənizi təkrarlayın">
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Universitet</label>
+                            <input type="text" name="university" class="form-control" 
+                                   placeholder="Təhsil aldığınız universitet">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">İxtisas</label>
+                            <input type="text" name="major" class="form-control" 
+                                   placeholder="İxtisasınız">
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Kurs</label>
+                            <select name="course" class="form-control">
+                                <option value="">Seçin</option>
+                                <option value="1">1-ci kurs</option>
+                                <option value="2">2-ci kurs</option>
+                                <option value="3">3-cü kurs</option>
+                                <option value="4">4-cü kurs</option>
+                                <option value="5">Magistratura</option>
+                                <option value="6">Bitirmiş</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Xarici Dil</label>
+                            <select name="foreign_language" class="form-control">
+                                <option value="">Seçin</option>
+                                <option value="İngilis dili">İngilis dili</option>
+                                <option value="Rus dili">Rus dili</option>
+                                <option value="Fransız dili">Fransız dili</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                        <i class="bi bi-person-plus"></i>
+                        Qeydiyyatdan Keç
+                    </button>
+                </form>
+            </div>
+            
+            <div class="auth-footer">
+                <p>Artıq hesabınız var? <a href="{{ url_for('login') }}">Daxil olun</a></p>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 1.5rem; color: rgba(255,255,255,0.7);">
+            <p style="font-size: 0.875rem;">&copy; 2024 Master OL. Bütün hüquqlar qorunur.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

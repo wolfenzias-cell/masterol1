@@ -1,0 +1,119 @@
+{% extends 'layouts/dashboard.html' %}
+
+{% block title %}İmtahanlar{% endblock %}
+{% block page_title %}Sınaq İmtahanları{% endblock %}
+{% block profile_url %}{{ url_for('student_profile') }}{% endblock %}
+
+{% block sidebar_nav %}
+<div class="nav-section">
+    <div class="nav-section-title">Əsas</div>
+    <a href="{{ url_for('student_dashboard') }}" class="nav-item">
+        <i class="bi bi-speedometer2"></i>
+        <span>Panel</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Təhsil</div>
+    <a href="{{ url_for('student_schedule') }}" class="nav-item">
+        <i class="bi bi-calendar3"></i>
+        <span>Dərs Cədvəlim</span>
+    </a>
+    <a href="{{ url_for('student_lessons') }}" class="nav-item">
+        <i class="bi bi-book"></i>
+        <span>Dərslərim</span>
+    </a>
+    <a href="{{ url_for('student_exams') }}" class="nav-item active">
+        <i class="bi bi-clipboard-check"></i>
+        <span>İmtahanlar</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Hesab</div>
+    <a href="{{ url_for('student_profile') }}" class="nav-item">
+        <i class="bi bi-person-circle"></i>
+        <span>Profilim</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.5rem;">
+    {% for exam in exams %}
+    {% set is_registered = exam.id in registered_exam_ids %}
+    <div class="card" style="{% if is_registered %}border-color: var(--success);{% endif %}">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="card-title">{{ exam.subject }}</span>
+            {% if is_registered %}
+            <span class="badge badge-success">Qeydiyyatlı</span>
+            {% elif exam.is_full %}
+            <span class="badge badge-error">Dolu</span>
+            {% else %}
+            <span class="badge badge-success">Aktiv</span>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            <h4 style="margin-bottom: 1rem;">{{ exam.title }}</h4>
+            
+            <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary);">
+                    <i class="bi bi-calendar-event"></i>
+                    <span>{{ exam.exam_date.strftime('%d.%m.%Y') }}</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary);">
+                    <i class="bi bi-clock"></i>
+                    <span>{{ exam.exam_date.strftime('%H:%M') }}</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary);">
+                    <i class="bi bi-hourglass"></i>
+                    <span>{{ exam.duration }} dəqiqə</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary);">
+                    <i class="bi bi-people"></i>
+                    <span>{{ exam.registered_count }} / {{ exam.max_students }} qeydiyyat</span>
+                </div>
+            </div>
+            
+            <div class="progress" style="margin-bottom: 1rem;">
+                <div class="progress-bar" style="width: {{ (exam.registered_count / exam.max_students * 100)|int }}%;"></div>
+            </div>
+            
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                <span class="badge badge-success">Kurs: {{ exam.price_internal }} AZN</span>
+                <span class="badge badge-warning">Kənar: {{ exam.price_external }} AZN</span>
+            </div>
+            
+            {% if is_registered %}
+            <button class="btn btn-success w-100" disabled>
+                <i class="bi bi-check-lg"></i>
+                Qeydiyyatdan Keçmisiniz
+            </button>
+            {% elif exam.is_full %}
+            <button class="btn btn-danger w-100" disabled>
+                <i class="bi bi-x-circle"></i>
+                Yer Dolub
+            </button>
+            {% else %}
+            <form action="{{ url_for('register_exam', exam_id=exam.id) }}" method="POST">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-person-plus"></i>
+                    Qeydiyyatdan Keç
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div class="card" style="grid-column: 1 / -1;">
+        <div class="card-body">
+            <div class="empty-state">
+                <i class="bi bi-clipboard-x empty-state-icon"></i>
+                <div class="empty-state-title">İmtahan tapılmadı</div>
+                <p class="empty-state-text">Yaxın günlərdə aktiv imtahan yoxdur.</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

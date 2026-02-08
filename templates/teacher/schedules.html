@@ -1,0 +1,85 @@
+{% extends 'layouts/dashboard.html' %}
+
+{% block title %}Dərs Cədvəlim{% endblock %}
+{% block page_title %}Dərs Cədvəlim{% endblock %}
+{% block profile_url %}{{ url_for('teacher_profile') }}{% endblock %}
+
+{% block sidebar_nav %}
+<div class="nav-section">
+    <div class="nav-section-title">Əsas</div>
+    <a href="{{ url_for('teacher_dashboard') }}" class="nav-item">
+        <i class="bi bi-speedometer2"></i>
+        <span>Panel</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Təhsil</div>
+    <a href="{{ url_for('teacher_students') }}" class="nav-item">
+        <i class="bi bi-people"></i>
+        <span>Tələbələrim</span>
+    </a>
+    <a href="{{ url_for('teacher_schedules') }}" class="nav-item active">
+        <i class="bi bi-calendar3"></i>
+        <span>Dərs Cədvəlim</span>
+    </a>
+    <a href="{{ url_for('teacher_lessons') }}" class="nav-item">
+        <i class="bi bi-book"></i>
+        <span>Dərslərim</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Hesab</div>
+    <a href="{{ url_for('teacher_profile') }}" class="nav-item">
+        <i class="bi bi-person-circle"></i>
+        <span>Profilim</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.5rem;">
+    {% for schedule in schedules %}
+    <div class="card">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="card-title">{{ schedule.subject }}</span>
+            <span class="badge badge-{{ 'info' if schedule.lesson_type == 'online' else 'success' }}">
+                {{ schedule.lesson_type|title }}
+            </span>
+        </div>
+        <div class="card-body">
+            <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary);">
+                    <i class="bi bi-calendar-week"></i>
+                    <span>{{ schedule.day_label }} günlər</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary);">
+                    <i class="bi bi-clock"></i>
+                    <span>{{ schedule.start_time }} - {{ schedule.end_time }}</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary);">
+                    <i class="bi bi-people"></i>
+                    <span>{{ schedule.enrolled_students|length }} tələbə</span>
+                </div>
+            </div>
+            
+            <a href="{{ url_for('teacher_attendance', schedule_id=schedule.id) }}" class="btn btn-sm btn-info w-100">
+                <i class="bi bi-check2-square"></i>
+                Davamiyyətə Bax
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div class="card" style="grid-column: 1 / -1;">
+        <div class="card-body">
+            <div class="empty-state">
+                <i class="bi bi-calendar-x empty-state-icon"></i>
+                <div class="empty-state-title">Dərs cədvəli boşdur</div>
+                <p class="empty-state-text">Admin tərəfindən hələ ki, heç bir dərs təyin edilməyib.</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

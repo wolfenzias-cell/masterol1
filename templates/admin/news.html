@@ -1,0 +1,188 @@
+{% extends 'layouts/dashboard.html' %}
+
+{% block title %}Xəbərlər{% endblock %}
+{% block page_title %}Xəbərlər və Kampaniyalar{% endblock %}
+{% block profile_url %}{{ url_for('admin_profile') }}{% endblock %}
+
+{% block sidebar_nav %}
+<div class="nav-section">
+    <div class="nav-section-title">Əsas</div>
+    <a href="{{ url_for('admin_dashboard') }}" class="nav-item">
+        <i class="bi bi-speedometer2"></i>
+        <span>Panel</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">İstifadəçilər</div>
+    <a href="{{ url_for('admin_students') }}" class="nav-item">
+        <i class="bi bi-people"></i>
+        <span>Tələbələr</span>
+    </a>
+    <a href="{{ url_for('admin_teachers') }}" class="nav-item">
+        <i class="bi bi-person-workspace"></i>
+        <span>Müəllimlər</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Təhsil</div>
+    <a href="{{ url_for('admin_schedules') }}" class="nav-item">
+        <i class="bi bi-calendar3"></i>
+        <span>Dərs Cədvəli</span>
+    </a>
+    <a href="{{ url_for('admin_exams') }}" class="nav-item">
+        <i class="bi bi-clipboard-check"></i>
+        <span>Sınaq İmtahanları</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Məzmun</div>
+    <a href="{{ url_for('admin_news') }}" class="nav-item active">
+        <i class="bi bi-newspaper"></i>
+        <span>Xəbərlər</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Tənzimləmələr</div>
+    <a href="{{ url_for('admin_settings') }}" class="nav-item">
+        <i class="bi bi-gear"></i>
+        <span>Tənzimləmələr</span>
+    </a>
+    <a href="{{ url_for('admin_profile') }}" class="nav-item">
+        <i class="bi bi-person-circle"></i>
+        <span>Profilim</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: flex-end; margin-bottom: 1.5rem;">
+    <button class="btn btn-primary" data-modal="addNewsModal">
+        <i class="bi bi-plus-lg"></i>
+        Yeni Xəbər
+    </button>
+</div>
+
+<div class="row" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.5rem;">
+    {% for item in news %}
+    <div class="card">
+        {% if item.image %}
+        <div style="height: 180px; overflow: hidden; border-radius: var(--radius-lg) var(--radius-lg) 0 0;">
+            <img src="{{ url_for('static', filename='uploads/' + item.image) }}" 
+                 alt="{{ item.title }}" 
+                 style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+        {% endif %}
+        <div class="card-body">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
+                {% if item.is_campaign %}
+                <span class="badge badge-warning">Kampaniya</span>
+                {% else %}
+                <span class="badge badge-info">Xəbər</span>
+                {% endif %}
+                <span style="font-size: 0.75rem; color: var(--text-muted);">{{ item.created_at.strftime('%d.%m.%Y') }}</span>
+            </div>
+            
+            <h4 style="margin-bottom: 0.5rem;">{{ item.title }}</h4>
+            <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1rem;">
+                {{ item.content[:120] }}{% if item.content|length > 120 %}...{% endif %}
+            </p>
+            
+            {% if item.is_campaign and item.discount_percent %}
+            <div style="background: var(--bg-tertiary); padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <span style="text-decoration: line-through; color: var(--text-muted);">{{ item.original_price }} AZN</span>
+                    <span style="font-size: 1.25rem; font-weight: 700; color: var(--success);">{{ item.discounted_price }} AZN</span>
+                </div>
+                <span class="badge badge-error">-{{ item.discount_percent }}% Endirim</span>
+            </div>
+            {% endif %}
+            
+            <form action="{{ url_for('delete_news', id=item.id) }}" method="POST" style="display: inline;">
+                <button type="submit" class="btn btn-sm btn-danger w-100" data-confirm="Bu xəbər silinsin?">
+                    <i class="bi bi-trash"></i>
+                    Sil
+                </button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="card" style="grid-column: 1 / -1;">
+        <div class="card-body">
+            <div class="empty-state">
+                <i class="bi bi-newspaper empty-state-icon"></i>
+                <div class="empty-state-title">Xəbər tapılmadı</div>
+                <p class="empty-state-text">Hələ ki, heç bir xəbər əlavə edilməyib.</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Add News Modal -->
+<div class="modal-overlay" id="addNewsModal">
+    <div class="modal" style="max-width: 600px;">
+        <div class="modal-header">
+            <h3 class="modal-title">Yeni Xəbər / Kampaniya</h3>
+            <button class="modal-close" onclick="ModalManager.close('addNewsModal')">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <form action="{{ url_for('admin_news') }}" method="POST" enctype="multipart/form-data" data-validate>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Başlıq <span>*</span></label>
+                    <input type="text" name="title" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Məzmun <span>*</span></label>
+                    <textarea name="content" class="form-control" rows="4" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Şəkil</label>
+                    <input type="file" name="image" class="form-control" accept="image/*">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-check">
+                        <input type="checkbox" name="is_campaign" class="form-check-input" id="isCampaign">
+                        <span class="form-check-label">Bu kampaniyadır</span>
+                    </label>
+                </div>
+                
+                <div id="campaignFields" style="display: none;">
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Endirim %</label>
+                            <input type="number" name="discount_percent" class="form-control" min="1" max="99">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Əsas Qiymət</label>
+                            <input type="number" name="original_price" class="form-control" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Endirimli Qiymət</label>
+                            <input type="number" name="discounted_price" class="form-control" step="0.01">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="ModalManager.close('addNewsModal')">Ləğv et</button>
+                <button type="submit" class="btn btn-primary">Əlavə et</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('isCampaign').addEventListener('change', function() {
+    document.getElementById('campaignFields').style.display = this.checked ? 'block' : 'none';
+});
+</script>
+{% endblock %}

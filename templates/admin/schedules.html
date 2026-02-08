@@ -1,0 +1,201 @@
+{% extends 'layouts/dashboard.html' %}
+
+{% block title %}Dərs Cədvəli{% endblock %}
+{% block page_title %}Dərs Cədvəlinin İdarəetməsi{% endblock %}
+{% block profile_url %}{{ url_for('admin_profile') }}{% endblock %}
+
+{% block sidebar_nav %}
+<div class="nav-section">
+    <div class="nav-section-title">Əsas</div>
+    <a href="{{ url_for('admin_dashboard') }}" class="nav-item">
+        <i class="bi bi-speedometer2"></i>
+        <span>Panel</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">İstifadəçilər</div>
+    <a href="{{ url_for('admin_students') }}" class="nav-item">
+        <i class="bi bi-people"></i>
+        <span>Tələbələr</span>
+    </a>
+    <a href="{{ url_for('admin_teachers') }}" class="nav-item">
+        <i class="bi bi-person-workspace"></i>
+        <span>Müəllimlər</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Təhsil</div>
+    <a href="{{ url_for('admin_schedules') }}" class="nav-item active">
+        <i class="bi bi-calendar3"></i>
+        <span>Dərs Cədvəli</span>
+    </a>
+    <a href="{{ url_for('admin_exams') }}" class="nav-item">
+        <i class="bi bi-clipboard-check"></i>
+        <span>Sınaq İmtahanları</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Məzmun</div>
+    <a href="{{ url_for('admin_news') }}" class="nav-item">
+        <i class="bi bi-newspaper"></i>
+        <span>Xəbərlər</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Tənzimləmələr</div>
+    <a href="{{ url_for('admin_settings') }}" class="nav-item">
+        <i class="bi bi-gear"></i>
+        <span>Tənzimləmələr</span>
+    </a>
+    <a href="{{ url_for('admin_profile') }}" class="nav-item">
+        <i class="bi bi-person-circle"></i>
+        <span>Profilim</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: flex-end; margin-bottom: 1.5rem;">
+    <button class="btn btn-primary" data-modal="addScheduleModal">
+        <i class="bi bi-plus-lg"></i>
+        Yeni Dərs
+    </button>
+</div>
+
+<div class="row" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.5rem;">
+    {% for schedule in schedules %}
+    <div class="card">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="card-title">{{ schedule.subject }}</span>
+            <span class="badge badge-{{ 'info' if schedule.lesson_type == 'online' else 'success' }}">
+                {{ schedule.lesson_type|title }}
+            </span>
+        </div>
+        <div class="card-body">
+            <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary);">
+                    <i class="bi bi-person-workspace"></i>
+                    <span>{{ schedule.teacher.full_name }}</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary);">
+                    <i class="bi bi-calendar-week"></i>
+                    <span>{{ schedule.day_label }} günlər</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary);">
+                    <i class="bi bi-clock"></i>
+                    <span>{{ schedule.start_time }} - {{ schedule.end_time }}</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary);">
+                    <i class="bi bi-people"></i>
+                    <span>{{ schedule.enrolled_students|length }} / {{ schedule.max_students }} tələbə</span>
+                </div>
+            </div>
+            
+            <div class="progress" style="margin-bottom: 1rem;">
+                <div class="progress-bar" style="width: {{ (schedule.enrolled_students|length / schedule.max_students * 100)|int }}%;"></div>
+            </div>
+            
+            <div style="display: flex; gap: 0.5rem;">
+                <a href="{{ url_for('schedule_students', id=schedule.id) }}" class="btn btn-sm btn-secondary" style="flex: 1;">
+                    <i class="bi bi-person-plus"></i>
+                    Tələbələr
+                </a>
+                <a href="{{ url_for('admin_attendance', schedule_id=schedule.id) }}" class="btn btn-sm btn-info">
+                    <i class="bi bi-check2-square"></i>
+                </a>
+                <form action="{{ url_for('delete_schedule', id=schedule.id) }}" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-sm btn-danger" data-confirm="Bu dərs silinsin?">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="card" style="grid-column: 1 / -1;">
+        <div class="card-body">
+            <div class="empty-state">
+                <i class="bi bi-calendar-x empty-state-icon"></i>
+                <div class="empty-state-title">Dərs cədvəli boşdur</div>
+                <p class="empty-state-text">Hələ ki, heç bir dərs əlavə edilməyib.</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Add Schedule Modal -->
+<div class="modal-overlay" id="addScheduleModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title">Yeni Dərs Əlavə Et</h3>
+            <button class="modal-close" onclick="ModalManager.close('addScheduleModal')">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <form action="{{ url_for('admin_schedules') }}" method="POST" data-validate>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Müəllim <span>*</span></label>
+                    <select name="teacher_id" class="form-control" required>
+                        <option value="">Müəllim seçin</option>
+                        {% for teacher in teachers %}
+                        <option value="{{ teacher.id }}">{{ teacher.full_name }} ({{ teacher.subject }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Fənn <span>*</span></label>
+                    <select name="subject" class="form-control" required>
+                        <option value="">Fənn seçin</option>
+                        <option value="Məntiq">Məntiq</option>
+                        <option value="Rus dili">Rus dili</option>
+                        <option value="İngilis dili">İngilis dili</option>
+                        <option value="Fransız dili">Fransız dili</option>
+                        <option value="İnformatika">İnformatika</option>
+                        <option value="Qanunvericilik">Qanunvericilik</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Dərs Günləri <span>*</span></label>
+                    <select name="day_type" class="form-control" required>
+                        <option value="">Gün seçin</option>
+                        <option value="tek">Tək günlər (1, 3, 5)</option>
+                        <option value="cut">Cüt günlər (2, 4, 6)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Dərs Növü <span>*</span></label>
+                    <select name="lesson_type" class="form-control" required>
+                        <option value="">Növ seçin</option>
+                        <option value="online">Online</option>
+                        <option value="eyani">Əyani</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Başlama Saatı <span>*</span></label>
+                    <input type="time" name="start_time" class="form-control" required>
+                    <p class="form-hint">Dərs avtomatik 1 saat 30 dəqiqə davam edəcək</p>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Max Tələbə Sayı</label>
+                    <input type="number" name="max_students" class="form-control" value="45" min="1" max="100">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="ModalManager.close('addScheduleModal')">Ləğv et</button>
+                <button type="submit" class="btn btn-primary">Əlavə et</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

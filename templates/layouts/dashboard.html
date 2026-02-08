@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block body %}
+<div class="dashboard">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="{{ url_for('index') }}" class="sidebar-brand">
+                <div class="logo-icon">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <span>Master OL</span>
+            </a>
+        </div>
+        
+        <nav class="sidebar-nav">
+            {% block sidebar_nav %}{% endblock %}
+        </nav>
+        
+        <div class="sidebar-footer">
+            <a href="{{ url_for('logout') }}" class="btn btn-outline" style="width: 100%;">
+                <i class="bi bi-box-arrow-right"></i>
+                Çıxış
+            </a>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Topbar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="mobile-menu-toggle">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+            </div>
+            
+            <div class="topbar-right">
+                <!-- Theme Toggle -->
+                <button class="theme-toggle" title="Tema dəyişdir">
+                    <i class="bi bi-moon"></i>
+                </button>
+                
+                <!-- User Menu -->
+                <div class="user-menu">
+                    <div class="user-menu-toggle">
+                        <img src="{{ url_for('static', filename='uploads/' + session.get('avatar', 'default-avatar.png')) }}" 
+                             alt="{{ session.get('full_name', 'İstifadəçi') }}" 
+                             class="user-avatar">
+                        <div class="user-info">
+                            <div class="user-name">{{ session.get('full_name', 'İstifadəçi') }}</div>
+                            <div class="user-role">
+                                {% if session.get('role') == 'admin' %}Admin
+                                {% elif session.get('role') == 'teacher' %}Müəllim
+                                {% else %}Tələbə{% endif %}
+                            </div>
+                        </div>
+                        <i class="bi bi-chevron-down" style="font-size: 0.875rem; color: var(--text-muted);"></i>
+                    </div>
+                    
+                    <div class="user-menu-dropdown">
+                        <a href="{% block profile_url %}{% endblock %}" class="user-menu-item">
+                            <i class="bi bi-person-circle"></i>
+                            <span>Profilim</span>
+                        </a>
+                        <div class="user-menu-divider"></div>
+                        <a href="{{ url_for('logout') }}" class="user-menu-item">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span>Çıxış</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Content -->
+        <div class="content">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'error' if category == 'error' else category }}">
+                            <i class="bi bi-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' if category == 'warning' else 'x-circle' if category == 'error' else 'info-circle' }} alert-icon"></i>
+                            <div class="alert-content">{{ message }}</div>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,162 @@
+{% extends 'layouts/dashboard.html' %}
+
+{% block title %}Tələbə Paneli{% endblock %}
+{% block page_title %}Tələbə Paneli{% endblock %}
+{% block profile_url %}{{ url_for('student_profile') }}{% endblock %}
+
+{% block sidebar_nav %}
+<div class="nav-section">
+    <div class="nav-section-title">Əsas</div>
+    <a href="{{ url_for('student_dashboard') }}" class="nav-item active">
+        <i class="bi bi-speedometer2"></i>
+        <span>Panel</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Təhsil</div>
+    <a href="{{ url_for('student_schedule') }}" class="nav-item">
+        <i class="bi bi-calendar3"></i>
+        <span>Dərs Cədvəlim</span>
+    </a>
+    <a href="{{ url_for('student_lessons') }}" class="nav-item">
+        <i class="bi bi-book"></i>
+        <span>Dərslərim</span>
+    </a>
+    <a href="{{ url_for('student_exams') }}" class="nav-item">
+        <i class="bi bi-clipboard-check"></i>
+        <span>İmtahanlar</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Hesab</div>
+    <a href="{{ url_for('student_profile') }}" class="nav-item">
+        <i class="bi bi-person-circle"></i>
+        <span>Profilim</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<!-- Welcome Card -->
+<div class="card" style="background: linear-gradient(135deg, var(--primary-600), var(--primary-800)); color: white; margin-bottom: 2rem;">
+    <div class="card-body" style="display: flex; align-items: center; justify-content: space-between;">
+        <div>
+            <h3 style="color: white; margin-bottom: 0.5rem;">Xoş gəldiniz, {{ student.full_name }}!</h3>
+            <p style="opacity: 0.9; margin: 0;">Master OL kursunda təhsilinizə uğurlar arzulayırıq.</p>
+        </div>
+        <i class="bi bi-mortarboard-fill" style="font-size: 4rem; opacity: 0.3;"></i>
+    </div>
+</div>
+
+<div class="row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem;">
+    <!-- My Schedules -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Dərs Cədvəlim</span>
+            <a href="{{ url_for('student_schedule') }}" class="btn btn-sm btn-secondary">Hamısı</a>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            {% for ss in my_schedules[:3] %}
+            <div style="padding: 1rem; border-bottom: 1px solid var(--border-color); {% if loop.last %}border-bottom: none;{% endif %}">
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                    <div style="width: 40px; height: 40px; background: var(--primary-100); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: var(--primary-600);">
+                        <i class="bi bi-book"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 500;">{{ ss.schedule.subject }}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">{{ ss.schedule.teacher.full_name }}</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem; font-size: 0.75rem; color: var(--text-muted);">
+                    <span><i class="bi bi-calendar-week"></i> {{ ss.schedule.day_label }}</span>
+                    <span><i class="bi bi-clock"></i> {{ ss.schedule.start_time }}</span>
+                </div>
+            </div>
+            {% else %}
+            <div style="padding: 2rem; text-align: center;">
+                <div class="empty-state" style="padding: 1rem;">
+                    <i class="bi bi-calendar-x empty-state-icon" style="font-size: 2rem;"></i>
+                    <p class="empty-state-text">Hələ ki, dərs cədvəliniz yoxdur</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Upcoming Exams -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-title">Gələn İmtahanlar</span>
+            <a href="{{ url_for('student_exams') }}" class="btn btn-sm btn-secondary">Hamısı</a>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            {% for exam in upcoming_exams %}
+            <div style="padding: 1rem; border-bottom: 1px solid var(--border-color); {% if loop.last %}border-bottom: none;{% endif %}">
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                    <div style="width: 40px; height: 40px; background: var(--success); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; color: white;">
+                        <i class="bi bi-clipboard"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 500;">{{ exam.title }}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">{{ exam.subject }}</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem; font-size: 0.75rem; color: var(--text-muted);">
+                    <span><i class="bi bi-calendar-event"></i> {{ exam.exam_date.strftime('%d.%m.%Y') }}</span>
+                    <span><i class="bi bi-clock"></i> {{ exam.exam_date.strftime('%H:%M') }}</span>
+                </div>
+            </div>
+            {% else %}
+            <div style="padding: 2rem; text-align: center;">
+                <div class="empty-state" style="padding: 1rem;">
+                    <i class="bi bi-clipboard-x empty-state-icon" style="font-size: 2rem;"></i>
+                    <p class="empty-state-text">Yaxın günlərdə imtahan yoxdur</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Recent Lessons -->
+<div class="card" style="margin-top: 1.5rem;">
+    <div class="card-header">
+        <span class="card-title">Son Dərslər</span>
+        <a href="{{ url_for('student_lessons') }}" class="btn btn-sm btn-secondary">Hamısı</a>
+    </div>
+    <div class="card-body">
+        <div class="row" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
+            {% for lesson in my_lessons %}
+            <div style="padding: 1rem; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+                <span class="badge badge-info" style="margin-bottom: 0.5rem;">{{ lesson.subject }}</span>
+                <h5 style="margin-bottom: 0.5rem;">{{ lesson.title }}</h5>
+                <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    {{ lesson.description[:60] if lesson.description else 'Açıqlama yoxdur' }}{% if lesson.description and lesson.description|length > 60 %}...{% endif %}
+                </p>
+                <div style="display: flex; gap: 0.5rem;">
+                    {% if lesson.video_url %}
+                    <a href="{{ lesson.video_url }}" target="_blank" class="btn btn-sm btn-outline">
+                        <i class="bi bi-play-circle"></i> Video
+                    </a>
+                    {% endif %}
+                    {% if lesson.pdf_file %}
+                    <a href="{{ url_for('static', filename='uploads/' + lesson.pdf_file) }}" target="_blank" class="btn btn-sm btn-outline">
+                        <i class="bi bi-file-earmark-pdf"></i> PDF
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 2rem;">
+                <div class="empty-state">
+                    <i class="bi bi-book empty-state-icon" style="font-size: 2rem;"></i>
+                    <p class="empty-state-text">Hələ ki, dərs əlavə edilməyib</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

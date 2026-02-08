@@ -1,0 +1,84 @@
+{% extends 'layouts/dashboard.html' %}
+
+{% block title %}Dərs Cədvəlim{% endblock %}
+{% block page_title %}Dərs Cədvəlim{% endblock %}
+{% block profile_url %}{{ url_for('student_profile') }}{% endblock %}
+
+{% block sidebar_nav %}
+<div class="nav-section">
+    <div class="nav-section-title">Əsas</div>
+    <a href="{{ url_for('student_dashboard') }}" class="nav-item">
+        <i class="bi bi-speedometer2"></i>
+        <span>Panel</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Təhsil</div>
+    <a href="{{ url_for('student_schedule') }}" class="nav-item active">
+        <i class="bi bi-calendar3"></i>
+        <span>Dərs Cədvəlim</span>
+    </a>
+    <a href="{{ url_for('student_lessons') }}" class="nav-item">
+        <i class="bi bi-book"></i>
+        <span>Dərslərim</span>
+    </a>
+    <a href="{{ url_for('student_exams') }}" class="nav-item">
+        <i class="bi bi-clipboard-check"></i>
+        <span>İmtahanlar</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Hesab</div>
+    <a href="{{ url_for('student_profile') }}" class="nav-item">
+        <i class="bi bi-person-circle"></i>
+        <span>Profilim</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.5rem;">
+    {% for ss in my_schedules %}
+    <div class="card">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="card-title">{{ ss.schedule.subject }}</span>
+            <span class="badge badge-{{ 'info' if ss.schedule.lesson_type == 'online' else 'success' }}">
+                {{ ss.schedule.lesson_type|title }}
+            </span>
+        </div>
+        <div class="card-body">
+            <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary);">
+                    <i class="bi bi-person-workspace"></i>
+                    <span>{{ ss.schedule.teacher.full_name }}</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary);">
+                    <i class="bi bi-calendar-week"></i>
+                    <span>{{ ss.schedule.day_label }} günlər</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary);">
+                    <i class="bi bi-clock"></i>
+                    <span>{{ ss.schedule.start_time }} - {{ ss.schedule.end_time }}</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary);">
+                    <i class="bi bi-calendar-check"></i>
+                    <span>Qeydiyyat: {{ ss.enrolled_at.strftime('%d.%m.%Y') }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="card" style="grid-column: 1 / -1;">
+        <div class="card-body">
+            <div class="empty-state">
+                <i class="bi bi-calendar-x empty-state-icon"></i>
+                <div class="empty-state-title">Dərs cədvəli boşdur</div>
+                <p class="empty-state-text">Admin tərəfindən hələ ki, heç bir dərsə təyin edilməmisiniz.</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block body %}
+<!-- Landing Page -->
+<div class="landing-page">
+    <!-- Navigation -->
+    <nav class="landing-nav">
+        <a href="{{ url_for('index') }}" class="logo">
+            <div class="logo-icon">
+                <i class="bi bi-mortarboard-fill"></i>
+            </div>
+            <span>Master OL</span>
+        </a>
+        
+        <div class="landing-nav-links">
+            <a href="#subjects">Fənnlər</a>
+            <a href="#features">Xüsusiyyətlər</a>
+            <a href="#contact">Əlaqə</a>
+            <a href="{{ url_for('login') }}" class="btn btn-primary" style="padding: 0.5rem 1rem;">Daxil Ol</a>
+        </div>
+    </nav>
+    
+    <!-- Hero Section -->
+    <section class="landing-hero">
+        <h1>Magistr və Dövlət Qulluğu Hazırlığı</h1>
+        <p>Professional müəllimlər, effektiv tədris və yüksək nəticələr. Gələcəyinizi bizimlə qurun!</p>
+        <div class="landing-hero-buttons">
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+                <i class="bi bi-person-plus"></i>
+                Qeydiyyatdan Keç
+            </a>
+            <a href="{{ exam_results_link }}" class="btn btn-secondary btn-lg" target="_blank">
+                <i class="bi bi-clipboard-check"></i>
+                İmtahan Nəticələri
+            </a>
+        </div>
+        
+        <!-- Stats -->
+        <div style="display: flex; justify-content: center; gap: 3rem; margin-top: 4rem; flex-wrap: wrap;">
+            <div style="text-align: center;">
+                <div style="font-size: 2.5rem; font-weight: 700;">{{ stats.students }}+</div>
+                <div style="opacity: 0.8;">Tələbə</div>
+            </div>
+            <div style="text-align: center;">
+                <div style="font-size: 2.5rem; font-weight: 700;">{{ stats.teachers }}+</div>
+                <div style="opacity: 0.8;">Müəllim</div>
+            </div>
+            <div style="text-align: center;">
+                <div style="font-size: 2.5rem; font-weight: 700;">{{ stats.exams }}+</div>
+                <div style="opacity: 0.8;">İmtahan</div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Subjects Section -->
+    <section id="subjects" class="landing-section" style="background: var(--bg-secondary);">
+        <h2 class="landing-section-title">Tədris Fənnlərimiz</h2>
+        <div class="subjects-grid">
+            <div class="subject-card">
+                <div class="subject-icon">
+                    <i class="bi bi-lightbulb"></i>
+                </div>
+                <div class="subject-name">Məntiq</div>
+            </div>
+            <div class="subject-card">
+                <div class="subject-icon">
+                    <i class="bi bi-globe"></i>
+                </div>
+                <div class="subject-name">Rus Dili</div>
+            </div>
+            <div class="subject-card">
+                <div class="subject-icon">
+                    <i class="bi bi-translate"></i>
+                </div>
+                <div class="subject-name">İngilis Dili</div>
+            </div>
+            <div class="subject-card">
+                <div class="subject-icon">
+                    <i class="bi bi-chat-quote"></i>
+                </div>
+                <div class="subject-name">Fransız Dili</div>
+            </div>
+            <div class="subject-card">
+                <div class="subject-icon">
+                    <i class="bi bi-laptop"></i>
+                </div>
+                <div class="subject-name">İnformatika</div>
+            </div>
+            <div class="subject-card">
+                <div class="subject-icon">
+                    <i class="bi bi-bank"></i>
+                </div>
+                <div class="subject-name">Qanunvericilik</div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Features Section -->
+    <section id="features" class="landing-section">
+        <h2 class="landing-section-title">Niyə Biz?</h2>
+        <div class="features-grid">
+            <div class="feature-card-landing">
+                <i class="bi bi-person-check"></i>
+                <h3>Professional Müəllimlər</h3>
+                <p>Təcrübəli və peşəkar müəllim heyətimizlə keyfiyyətli təhsil</p>
+            </div>
+            <div class="feature-card-landing">
+                <i class="bi bi-laptop"></i>
+                <h3>Online və Əyani Dərslər</h3>
+                <p>Həm online, həm də əyani dərs imkanı ilə rahat təhsil</p>
+            </div>
+            <div class="feature-card-landing">
+                <i class="bi bi-clipboard-data"></i>
+                <h3>Sınaq İmtahanları</h3>
+                <p>Həftəlik sınaq imtahanları ilə özünüzü yoxlayın</p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- News Section -->
+    {% if news %}
+    <section class="landing-section" style="background: var(--bg-secondary);">
+        <h2 class="landing-section-title">Xəbərlər və Kampaniyalar</h2>
+        <div class="features-grid">
+            {% for item in news %}
+            <div class="feature-card-landing" style="text-align: left;">
+                {% if item.is_campaign %}
+                <span class="badge badge-warning" style="margin-bottom: 0.5rem;">Kampaniya</span>
+                {% else %}
+                <span class="badge badge-info" style="margin-bottom: 0.5rem;">Xəbər</span>
+                {% endif %}
+                <h4 style="margin-bottom: 0.5rem;">{{ item.title }}</h4>
+                <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1rem;">
+                    {{ item.content[:100] }}{% if item.content|length > 100 %}...{% endif %}
+                </p>
+                {% if item.is_campaign and item.discount_percent %}
+                <div style="background: var(--bg-tertiary); padding: 0.75rem; border-radius: var(--radius-md);">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="text-decoration: line-through; color: var(--text-muted); font-size: 0.875rem;">{{ item.original_price }} AZN</span>
+                        <span style="font-size: 1.25rem; font-weight: 700; color: var(--success);">{{ item.discounted_price }} AZN</span>
+                    </div>
+                    <span class="badge badge-error" style="margin-top: 0.5rem;">-{{ item.discount_percent }}% Endirim</span>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+    
+    <!-- CTA Section -->
+    <section style="padding: 5rem 2rem; background: linear-gradient(135deg, var(--primary-600), var(--primary-800)); text-align: center; color: white;">
+        <h2 style="color: white; margin-bottom: 1rem;">Hələ qeydiyyatdan keçməmisiniz?</h2>
+        <p style="opacity: 0.9; margin-bottom: 2rem; max-width: 500px; margin-left: auto; margin-right: auto;">
+            İndi qeydiyyatdan keçin və gələcəyinizi bizimlə qurun!
+        </p>
+        <a href="{{ url_for('register') }}" class="btn btn-lg" style="background: white; color: var(--primary-600);">
+            <i class="bi bi-person-plus"></i>
+            Pulsuz Qeydiyyat
+        </a>
+    </section>
+    
+    <!-- Contact Section -->
+    <section id="contact" class="landing-section">
+        <h2 class="landing-section-title">Əlaqə</h2>
+        <div style="max-width: 600px; margin: 0 auto; text-align: center;">
+            <p style="color: var(--text-muted); margin-bottom: 2rem;">Suallarınız var? Bizimlə əlaqə saxlayın!</p>
+            <div style="display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap;">
+                <div style="text-align: center;">
+                    <div style="width: 64px; height: 64px; background: var(--primary-100); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; color: var(--primary-600); font-size: 1.5rem;">
+                        <i class="bi bi-geo-alt"></i>
+                    </div>
+                    <div style="font-weight: 500;">Bakı, Azərbaycan</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="width: 64px; height: 64px; background: var(--primary-100); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; color: var(--primary-600); font-size: 1.5rem;">
+                        <i class="bi bi-telephone"></i>
+                    </div>
+                    <div style="font-weight: 500;">+994 50 123 45 67</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="width: 64px; height: 64px; background: var(--primary-100); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; color: var(--primary-600); font-size: 1.5rem;">
+                        <i class="bi bi-envelope"></i>
+                    </div>
+                    <div style="font-weight: 500;">info@masterol.az</div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="landing-footer">
+        <p style="color: var(--text-muted); margin: 0;">&copy; 2024 Master OL. Bütün hüquqlar qorunur.</p>
+    </footer>
+</div>
+{% endblock %}

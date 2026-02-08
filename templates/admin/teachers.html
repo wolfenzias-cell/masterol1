@@ -1,0 +1,190 @@
+{% extends 'layouts/dashboard.html' %}
+
+{% block title %}Müəllimlər{% endblock %}
+{% block page_title %}Müəllimlərin İdarəetməsi{% endblock %}
+{% block profile_url %}{{ url_for('admin_profile') }}{% endblock %}
+
+{% block sidebar_nav %}
+<div class="nav-section">
+    <div class="nav-section-title">Əsas</div>
+    <a href="{{ url_for('admin_dashboard') }}" class="nav-item">
+        <i class="bi bi-speedometer2"></i>
+        <span>Panel</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">İstifadəçilər</div>
+    <a href="{{ url_for('admin_students') }}" class="nav-item">
+        <i class="bi bi-people"></i>
+        <span>Tələbələr</span>
+    </a>
+    <a href="{{ url_for('admin_teachers') }}" class="nav-item active">
+        <i class="bi bi-person-workspace"></i>
+        <span>Müəllimlər</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Təhsil</div>
+    <a href="{{ url_for('admin_schedules') }}" class="nav-item">
+        <i class="bi bi-calendar3"></i>
+        <span>Dərs Cədvəli</span>
+    </a>
+    <a href="{{ url_for('admin_exams') }}" class="nav-item">
+        <i class="bi bi-clipboard-check"></i>
+        <span>Sınaq İmtahanları</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Məzmun</div>
+    <a href="{{ url_for('admin_news') }}" class="nav-item">
+        <i class="bi bi-newspaper"></i>
+        <span>Xəbərlər</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Tənzimləmələr</div>
+    <a href="{{ url_for('admin_settings') }}" class="nav-item">
+        <i class="bi bi-gear"></i>
+        <span>Tənzimləmələr</span>
+    </a>
+    <a href="{{ url_for('admin_profile') }}" class="nav-item">
+        <i class="bi bi-person-circle"></i>
+        <span>Profilim</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: flex-end; margin-bottom: 1.5rem;">
+    <button class="btn btn-primary" data-modal="addTeacherModal">
+        <i class="bi bi-plus-lg"></i>
+        Yeni Müəllim
+    </button>
+</div>
+
+<div class="row" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem;">
+    {% for teacher in teachers %}
+    <div class="card">
+        <div class="card-body">
+            <div style="display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem;">
+                <img src="{{ url_for('static', filename='uploads/' + teacher.avatar) }}" 
+                     alt="{{ teacher.full_name }}" 
+                     class="avatar avatar-lg">
+                <div style="flex: 1;">
+                    <h4 style="margin-bottom: 0.25rem;">{{ teacher.full_name }}</h4>
+                    <span class="badge badge-info">{{ teacher.subject }}</span>
+                </div>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-size: 0.875rem;">
+                    <i class="bi bi-envelope"></i>
+                    {{ teacher.email }}
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-size: 0.875rem;">
+                    <i class="bi bi-telephone"></i>
+                    {{ teacher.phone }}
+                </div>
+            </div>
+            
+            {% if teacher.bio %}
+            <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1rem;">
+                {{ teacher.bio[:100] }}{% if teacher.bio|length > 100 %}...{% endif %}
+            </p>
+            {% endif %}
+            
+            <div style="display: flex; gap: 0.5rem;">
+                <button class="btn btn-sm btn-secondary" style="flex: 1;" onclick="editTeacher({{ teacher.id }})">
+                    <i class="bi bi-pencil"></i>
+                    Düzəliş
+                </button>
+                <form action="{{ url_for('delete_teacher', id=teacher.id) }}" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-sm btn-danger" data-confirm="{{ teacher.full_name }} silinsin?">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="card" style="grid-column: 1 / -1;">
+        <div class="card-body">
+            <div class="empty-state">
+                <i class="bi bi-person-workspace empty-state-icon"></i>
+                <div class="empty-state-title">Müəllim tapılmadı</div>
+                <p class="empty-state-text">Hələ ki, heç bir müəllim əlavə edilməyib.</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Add Teacher Modal -->
+<div class="modal-overlay" id="addTeacherModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title">Yeni Müəllim Əlavə Et</h3>
+            <button class="modal-close" onclick="ModalManager.close('addTeacherModal')">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <form action="{{ url_for('admin_teachers') }}" method="POST" data-validate>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Ad Soyad <span>*</span></label>
+                    <input type="text" name="full_name" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">E-poçt <span>*</span></label>
+                    <input type="email" name="email" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Şifrə <span>*</span></label>
+                    <input type="password" name="password" class="form-control" required minlength="6">
+                    <p class="form-hint">Minimum 6 simvol</p>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Telefon <span>*</span></label>
+                    <input type="tel" name="phone" class="form-control" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Fənn <span>*</span></label>
+                    <select name="subject" class="form-control" required>
+                        <option value="">Fənn seçin</option>
+                        <option value="Məntiq">Məntiq</option>
+                        <option value="Rus dili">Rus dili</option>
+                        <option value="İngilis dili">İngilis dili</option>
+                        <option value="Fransız dili">Fransız dili</option>
+                        <option value="İnformatika">İnformatika</option>
+                        <option value="Qanunvericilik">Qanunvericilik</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Bioqrafiya</label>
+                    <textarea name="bio" class="form-control" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="ModalManager.close('addTeacherModal')">Ləğv et</button>
+                <button type="submit" class="btn btn-primary">Əlavə et</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function editTeacher(teacherId) {
+    // In a real app, fetch teacher details and populate edit modal
+    alert('Düzəliş funksiyası: Müəllim ID ' + teacherId);
+}
+</script>
+{% endblock %}

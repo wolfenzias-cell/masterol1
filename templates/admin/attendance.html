@@ -1,0 +1,208 @@
+{% extends 'layouts/dashboard.html' %}
+
+{% block title %}Davamiyyət{% endblock %}
+{% block page_title %}Davamiyyətin Qeyd Edilməsi{% endblock %}
+{% block profile_url %}{{ url_for('admin_profile') }}{% endblock %}
+
+{% block sidebar_nav %}
+<div class="nav-section">
+    <div class="nav-section-title">Əsas</div>
+    <a href="{{ url_for('admin_dashboard') }}" class="nav-item">
+        <i class="bi bi-speedometer2"></i>
+        <span>Panel</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">İstifadəçilər</div>
+    <a href="{{ url_for('admin_students') }}" class="nav-item">
+        <i class="bi bi-people"></i>
+        <span>Tələbələr</span>
+    </a>
+    <a href="{{ url_for('admin_teachers') }}" class="nav-item">
+        <i class="bi bi-person-workspace"></i>
+        <span>Müəllimlər</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Təhsil</div>
+    <a href="{{ url_for('admin_schedules') }}" class="nav-item active">
+        <i class="bi bi-calendar3"></i>
+        <span>Dərs Cədvəli</span>
+    </a>
+    <a href="{{ url_for('admin_exams') }}" class="nav-item">
+        <i class="bi bi-clipboard-check"></i>
+        <span>Sınaq İmtahanları</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Məzmun</div>
+    <a href="{{ url_for('admin_news') }}" class="nav-item">
+        <i class="bi bi-newspaper"></i>
+        <span>Xəbərlər</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Tənzimləmələr</div>
+    <a href="{{ url_for('admin_settings') }}" class="nav-item">
+        <i class="bi bi-gear"></i>
+        <span>Tənzimləmələr</span>
+    </a>
+    <a href="{{ url_for('admin_profile') }}" class="nav-item">
+        <i class="bi bi-person-circle"></i>
+        <span>Profilim</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+        <a href="{{ url_for('admin_schedules') }}" class="btn btn-sm btn-secondary" style="margin-bottom: 1rem;">
+            <i class="bi bi-arrow-left"></i>
+            Geri
+        </a>
+        <h2 style="margin: 0;">{{ schedule.subject }}</h2>
+        <p style="color: var(--text-secondary); margin: 0.5rem 0 0 0;">
+            <i class="bi bi-person-workspace"></i> {{ schedule.teacher.full_name }}
+        </p>
+    </div>
+    <div style="text-align: right;">
+        <div style="font-size: 2rem; font-weight: bold; color: var(--primary);">
+            {{ schedule.enrolled_students|length }}
+        </div>
+        <p style="color: var(--text-secondary); margin: 0.5rem 0 0 0;">Qeydiyyatlı Tələbə</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Davamiyyət Qeydiyyatı</h3>
+    </div>
+    
+    <form action="{{ url_for('admin_attendance', schedule_id=schedule.id) }}" method="POST" data-validate>
+        <div class="card-body">
+            <!-- Date Picker -->
+            <div class="form-group" style="margin-bottom: 2rem;">
+                <label class="form-label">Tarix <span>*</span></label>
+                <input type="date" name="date" class="form-control" value="{{ selected_date }}" required onchange="this.form.submit()">
+            </div>
+
+            <!-- Attendance Table -->
+            {% if schedule.enrolled_students %}
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background-color: var(--bg-secondary); border-bottom: 2px solid var(--border-color);">
+                            <th style="padding: 1rem; text-align: left; font-weight: 600;">Tələbənin Adı</th>
+                            <th style="padding: 1rem; text-align: center; font-weight: 600;">Status</th>
+                            <th style="padding: 1rem; text-align: left; font-weight: 600;">Qeydlər</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ss in schedule.enrolled_students %}
+                        {% set att = attendances.get(ss.student_id) %}
+                        <tr style="border-bottom: 1px solid var(--border-color);">
+                            <td style="padding: 1rem;">
+                                <div>
+                                    <strong>{{ ss.student.full_name }}</strong>
+                                    <div style="font-size: 0.875rem; color: var(--text-secondary);">{{ ss.student.email }}</div>
+                                </div>
+                            </td>
+                            <td style="padding: 1rem; text-align: center;">
+                                <div style="display: flex; justify-content: center; gap: 1rem;">
+                                    <label style="display: flex; align-items: center; cursor: pointer;">
+                                        <input type="radio" name="status_{{ ss.student_id }}" value="present" 
+                                               {% if not att or att.status == 'present' %}checked{% endif %} class="form-radio">
+                                        <span style="margin-left: 0.5rem;">Hazır</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; cursor: pointer;">
+                                        <input type="radio" name="status_{{ ss.student_id }}" value="absent" 
+                                               {% if att and att.status == 'absent' %}checked{% endif %} class="form-radio">
+                                        <span style="margin-left: 0.5rem;">Yoxdur</span>
+                                    </label>
+                                    <label style="display: flex; align-items: center; cursor: pointer;">
+                                        <input type="radio" name="status_{{ ss.student_id }}" value="excused" 
+                                               {% if att and att.status == 'excused' %}checked{% endif %} class="form-radio">
+                                        <span style="margin-left: 0.5rem;">İcazə</span>
+                                    </label>
+                                </div>
+                            </td>
+                            <td style="padding: 1rem;">
+                                <input type="text" name="notes_{{ ss.student_id }}" class="form-control" 
+                                       placeholder="Qeyd əlavə et..." value="{{ att.notes if att else '' }}">
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="bi bi-inbox empty-state-icon"></i>
+                <div class="empty-state-title">Tələbə yoxdur</div>
+                <p class="empty-state-text">Bu dərsin tələbə qeydiyyatı mövcud deyil.</p>
+                <a href="{{ url_for('schedule_students', id=schedule.id) }}" class="btn btn-primary" style="margin-top: 1rem;">
+                    <i class="bi bi-person-plus"></i>
+                    Tələbə Əlavə Et
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if schedule.enrolled_students %}
+        <div class="card-footer" style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary" onclick="submitForm()">
+                <i class="bi bi-check-lg"></i>
+                Yadda Saxla
+            </button>
+            <a href="{{ url_for('admin_schedules') }}" class="btn btn-secondary">
+                <i class="bi bi-x-lg"></i>
+                Ləğv Et
+            </a>
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+<style>
+.form-radio {
+    width: 1.125rem;
+    height: 1.125rem;
+    cursor: pointer;
+    accent-color: var(--primary);
+}
+
+.form-radio:hover {
+    transform: scale(1.05);
+}
+
+table tr:hover {
+    background-color: var(--bg-secondary);
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.1);
+}
+</style>
+
+<script>
+function submitForm() {
+    // Remove the date field's onchange submit to allow manual form submission
+    return true;
+}
+</script>
+{% endblock %}

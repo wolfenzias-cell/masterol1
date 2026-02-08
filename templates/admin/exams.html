@@ -1,0 +1,201 @@
+{% extends 'layouts/dashboard.html' %}
+
+{% block title %}Sınaq İmtahanları{% endblock %}
+{% block page_title %}Sınaq İmtahanlarının İdarəetməsi{% endblock %}
+{% block profile_url %}{{ url_for('admin_profile') }}{% endblock %}
+
+{% block sidebar_nav %}
+<div class="nav-section">
+    <div class="nav-section-title">Əsas</div>
+    <a href="{{ url_for('admin_dashboard') }}" class="nav-item">
+        <i class="bi bi-speedometer2"></i>
+        <span>Panel</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">İstifadəçilər</div>
+    <a href="{{ url_for('admin_students') }}" class="nav-item">
+        <i class="bi bi-people"></i>
+        <span>Tələbələr</span>
+    </a>
+    <a href="{{ url_for('admin_teachers') }}" class="nav-item">
+        <i class="bi bi-person-workspace"></i>
+        <span>Müəllimlər</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Təhsil</div>
+    <a href="{{ url_for('admin_schedules') }}" class="nav-item">
+        <i class="bi bi-calendar3"></i>
+        <span>Dərs Cədvəli</span>
+    </a>
+    <a href="{{ url_for('admin_exams') }}" class="nav-item active">
+        <i class="bi bi-clipboard-check"></i>
+        <span>Sınaq İmtahanları</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Məzmun</div>
+    <a href="{{ url_for('admin_news') }}" class="nav-item">
+        <i class="bi bi-newspaper"></i>
+        <span>Xəbərlər</span>
+    </a>
+</div>
+
+<div class="nav-section">
+    <div class="nav-section-title">Tənzimləmələr</div>
+    <a href="{{ url_for('admin_settings') }}" class="nav-item">
+        <i class="bi bi-gear"></i>
+        <span>Tənzimləmələr</span>
+    </a>
+    <a href="{{ url_for('admin_profile') }}" class="nav-item">
+        <i class="bi bi-person-circle"></i>
+        <span>Profilim</span>
+    </a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: flex-end; margin-bottom: 1.5rem;">
+    <button class="btn btn-primary" data-modal="addExamModal">
+        <i class="bi bi-plus-lg"></i>
+        Yeni İmtahan
+    </button>
+</div>
+
+<div class="row" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.5rem;">
+    {% for exam in exams %}
+    <div class="card">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="card-title">{{ exam.subject }}</span>
+            {% if exam.exam_date > now %}
+            <span class="badge badge-success">Aktiv</span>
+            {% else %}
+            <span class="badge badge-secondary">Keçmiş</span>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            <h4 style="margin-bottom: 1rem;">{{ exam.title }}</h4>
+            
+            <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary);">
+                    <i class="bi bi-calendar-event"></i>
+                    <span>{{ exam.exam_date.strftime('%d.%m.%Y') }}</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary);">
+                    <i class="bi bi-clock"></i>
+                    <span>{{ exam.exam_date.strftime('%H:%M') }}</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary);">
+                    <i class="bi bi-hourglass"></i>
+                    <span>{{ exam.duration }} dəqiqə</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary);">
+                    <i class="bi bi-people"></i>
+                    <span>{{ exam.registered_count }} / {{ exam.max_students }} qeydiyyat</span>
+                </div>
+            </div>
+            
+            <div class="progress" style="margin-bottom: 1rem;">
+                <div class="progress-bar" style="width: {{ (exam.registered_count / exam.max_students * 100)|int }}%;"></div>
+            </div>
+            
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                <span class="badge badge-success">Kurs: {{ exam.price_internal }} AZN</span>
+                <span class="badge badge-warning">Kənar: {{ exam.price_external }} AZN</span>
+            </div>
+            
+            <form action="{{ url_for('delete_exam', id=exam.id) }}" method="POST" style="display: inline;">
+                <button type="submit" class="btn btn-sm btn-danger w-100" data-confirm="Bu imtahan silinsin?">
+                    <i class="bi bi-trash"></i>
+                    Sil
+                </button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="card" style="grid-column: 1 / -1;">
+        <div class="card-body">
+            <div class="empty-state">
+                <i class="bi bi-clipboard-x empty-state-icon"></i>
+                <div class="empty-state-title">İmtahan tapılmadı</div>
+                <p class="empty-state-text">Hələ ki, heç bir sınaq imtahanı yaradılmayıb.</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Add Exam Modal -->
+<div class="modal-overlay" id="addExamModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title">Yeni Sınaq İmtahanı</h3>
+            <button class="modal-close" onclick="ModalManager.close('addExamModal')">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <form action="{{ url_for('admin_exams') }}" method="POST" data-validate>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">İmtahan Adı <span>*</span></label>
+                    <input type="text" name="title" class="form-control" required placeholder="Məsələn: Noyabr sınaq imtahanı">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Fənn <span>*</span></label>
+                    <select name="subject" class="form-control" required>
+                        <option value="">Fənn seçin</option>
+                        <option value="Ümumi">Ümumi</option>
+                        <option value="Məntiq">Məntiq</option>
+                        <option value="Rus dili">Rus dili</option>
+                        <option value="İngilis dili">İngilis dili</option>
+                        <option value="Fransız dili">Fransız dili</option>
+                        <option value="İnformatika">İnformatika</option>
+                        <option value="Qanunvericilik">Qanunvericilik</option>
+                    </select>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Tarix <span>*</span></label>
+                        <input type="date" name="exam_date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Saat <span>*</span></label>
+                        <input type="time" name="exam_time" class="form-control" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Müddət (dəqiqə)</label>
+                    <input type="number" name="duration" class="form-control" value="120" min="30" max="300">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Max Tələbə Sayı</label>
+                    <input type="number" name="max_students" class="form-control" value="100" min="1">
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Kurs Qiyməti (AZN)</label>
+                        <input type="number" name="price_internal" class="form-control" value="3" step="0.5">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Kənar Qiymət (AZN)</label>
+                        <input type="number" name="price_external" class="form-control" value="7" step="0.5">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="ModalManager.close('addExamModal')">Ləğv et</button>
+                <button type="submit" class="btn btn-primary">Yarat</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
